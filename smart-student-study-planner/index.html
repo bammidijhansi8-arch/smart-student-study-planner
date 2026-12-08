@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Student Study Planner</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button id="menu-toggle" class="icon-btn" aria-label="Toggle navigation menu">
+        &#9776;
+      </button>
+      <div class="brand-inline">
+        <span class="brand-logo" aria-hidden="true">&#127891;</span>
+        <span class="brand-title">StudyFlow</span>
+      </div>
+      <button id="mobile-theme-toggle" class="icon-btn" aria-label="Toggle dark mode">
+        &#9790;
+      </button>
+    </header>
+
+    <!-- Sidebar Backdrop for Mobile -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">&#127891;</div>
+          <div>
+            <h1 class="brand-name">StudyFlow</h1>
+            <p class="brand-subtitle">Smart Study Planner</p>
+          </div>
+        </div>
+        <button id="sidebar-close" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          &times;
+        </button>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-link active" data-section="overview">
+          <span class="nav-icon">&#128202;</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-link" data-section="tasks">
+          <span class="nav-icon">&#9989;</span>
+          <span>Daily Tasks</span>
+        </button>
+        <button class="nav-link" data-section="timetable">
+          <span class="nav-icon">&#128197;</span>
+          <span>Timetable</span>
+        </button>
+        <button class="nav-link" data-section="analytics">
+          <span class="nav-icon">&#128200;</span>
+          <span>Progress Charts</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="study-tip-card">
+          <p class="tip-label">Study Tip</p>
+          <p id="daily-tip" class="tip-text">Break big chapters into 25-minute focused study sprints.</p>
+        </div>
+
+        <div class="sidebar-actions">
+          <button id="theme-toggle" class="btn btn-secondary btn-full">
+            <span id="theme-icon">&#9790;</span>
+            <span id="theme-label">Dark Mode</span>
+          </button>
+          <button id="reset-demo-btn" class="btn btn-ghost btn-full">
+            &#8635; Reset Sample Data
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div>
+          <h2 id="page-title" class="page-title">Dashboard Overview</h2>
+          <p id="current-date" class="page-subtitle">Loading date...</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="quick-add-task-btn" class="btn btn-primary">
+            + New Study Task
+          </button>
+          <button id="quick-add-slot-btn" class="btn btn-outline">
+            + Add Timetable Slot
+          </button>
+        </div>
+      </header>
+
+      <!-- Summary Stat Cards (Always visible on Overview & helpful at a glance) -->
+      <section class="stats-grid" aria-label="Study summary statistics">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Total Study Tasks</span>
+            <span class="stat-badge badge-blue">&#128218;</span>
+          </div>
+          <p id="stat-total-tasks" class="stat-value">0</p>
+          <p id="stat-today-count" class="stat-meta">0 scheduled for today</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Completed Tasks</span>
+            <span class="stat-badge badge-green">&#10004;</span>
+          </div>
+          <p id="stat-completed-tasks" class="stat-value">0</p>
+          <p id="stat-completion-rate" class="stat-meta">0% completion rate</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Planned Study Time</span>
+            <span class="stat-badge badge-purple">&#9201;</span>
+          </div>
+          <p id="stat-study-hours" class="stat-value">0h 0m</p>
+          <p id="stat-completed-hours" class="stat-meta">0h 0m completed</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Weekly Timetable</span>
+            <span class="stat-badge badge-amber">&#128197;</span>
+          </div>
+          <p id="stat-timetable-slots" class="stat-value">0</p>
+          <p id="stat-today-classes" class="stat-meta">0 sessions today</p>
+        </article>
+      </section>
+
+      <!-- SECTION 1: Overview -->
+      <section id="section-overview" class="dashboard-section active">
+        <div class="overview-grid">
+          <!-- Today's Priority Tasks -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Today's Study Focus</h3>
+                <p class="card-subtitle">Check off tasks as you finish them</p>
+              </div>
+              <button class="btn btn-text" data-jump="tasks">View all &rarr;</button>
+            </div>
+            <ul id="overview-task-list" class="task-list compact"></ul>
+          </div>
+
+          <!-- Today's Timetable Schedule -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Today's Classes &amp; Blocks</h3>
+                <p id="today-day-label" class="card-subtitle">Subject-wise schedule</p>
+              </div>
+              <button class="btn btn-text" data-jump="timetable">Full week &rarr;</button>
+            </div>
+            <div id="overview-schedule-list" class="schedule-list"></div>
+          </div>
+        </div>
+
+        <!-- Mini Charts Preview -->
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Task Completion Rate</h3>
+                <p class="card-subtitle">Completed vs. pending tasks</p>
+              </div>
+            </div>
+            <div class="chart-wrapper donut-wrapper">
+              <canvas id="overview-donut-chart" width="240" height="240"></canvas>
+              <div id="overview-donut-legend" class="chart-legend"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Subject-Wise Progress</h3>
+                <p class="card-subtitle">Tasks completed per subject</p>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="overview-bar-chart" width="460" height="240"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Daily Study Tasks -->
+      <section id="section-tasks" class="dashboard-section">
+        <div class="card">
+          <div class="card-header wrap-header">
+            <div>
+              <h3>Daily Study Tasks</h3>
+              <p class="card-subtitle">Plan, filter, and track your assignments and revision</p>
+            </div>
+            <div class="task-controls">
+              <input
+                type="search"
+                id="task-search"
+                class="input"
+                placeholder="Search tasks..."
+                aria-label="Search study tasks"
+              />
+              <select id="task-filter-status" class="input" aria-label="Filter by status">
+                <option value="all">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="today">Due Today</option>
+              </select>
+              <select id="task-filter-subject" class="input" aria-label="Filter by subject">
+                <option value="all">All Subjects</option>
+              </select>
+              <button id="clear-completed-btn" class="btn btn-ghost">Clear Completed</button>
+            </div>
+          </div>
+
+          <!-- Inline Add Task Form -->
+          <form id="task-form" class="inline-form">
+            <input
+              type="text"
+              id="task-title"
+              class="input"
+              placeholder="What do you need to study? (e.g., Linear Algebra Ch. 4)"
+              required
+            />
+            <select id="task-subject" class="input" aria-label="Select subject" required>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physics">Physics</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="English">English</option>
+              <option value="History">History</option>
+            </select>
+            <input type="date" id="task-date" class="input" aria-label="Due date" required />
+            <input
+              type="number"
+              id="task-minutes"
+              class="input input-sm"
+              min="10"
+              max="480"
+              step="5"
+              value="45"
+              placeholder="Mins"
+              aria-label="Estimated minutes"
+              required
+            />
+            <select id="task-priority" class="input input-sm" aria-label="Priority">
+              <option value="high">High Priority</option>
+              <option value="medium" selected>Medium Priority</option>
+              <option value="low">Low Priority</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Add Task</button>
+          </form>
+
+          <ul id="full-task-list" class="task-list"></ul>
+        </div>
+      </section>
+
+      <!-- SECTION 3: Subject-Wise Timetable -->
+      <section id="section-timetable" class="dashboard-section">
+        <div class="card">
+          <div class="card-header wrap-header">
+            <div>
+              <h3>Subject-Wise Weekly Timetable</h3>
+              <p class="card-subtitle">Organize classes, labs, and dedicated self-study blocks</p>
+            </div>
+            <div class="day-filter-pills" id="day-filter-pills">
+              <button class="pill active" data-day="all">Full Week</button>
+              <button class="pill" data-day="Monday">Mon</button>
+              <button class="pill" data-day="Tuesday">Tue</button>
+              <button class="pill" data-day="Wednesday">Wed</button>
+              <button class="pill" data-day="Thursday">Thu</button>
+              <button class="pill" data-day="Friday">Fri</button>
+              <button class="pill" data-day="Saturday">Sat</button>
+              <button class="pill" data-day="Sunday">Sun</button>
+            </div>
+          </div>
+
+          <!-- Add Timetable Slot Form -->
+          <form id="timetable-form" class="inline-form">
+            <select id="slot-day" class="input" aria-label="Day of the week" required>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+              <option value="Sunday">Sunday</option>
+            </select>
+            <select id="slot-subject" class="input" aria-label="Subject" required>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physics">Physics</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="English">English</option>
+              <option value="History">History</option>
+            </select>
+            <input type="time" id="slot-start" class="input input-sm" value="09:00" aria-label="Start time" required />
+            <input type="time" id="slot-end" class="input input-sm" value="10:00" aria-label="End time" required />
+            <input
+              type="text"
+              id="slot-topic"
+              class="input"
+              placeholder="Topic or Room (e.g., Room 204 / Practice)"
+              required
+            />
+            <button type="submit" class="btn btn-primary">Add Slot</button>
+          </form>
+
+          <div id="timetable-grid" class="timetable-grid"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: Progress & Analytics -->
+      <section id="section-analytics" class="dashboard-section">
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Overall Task Progress</h3>
+                <p class="card-subtitle">Live snapshot from your local storage</p>
+              </div>
+            </div>
+            <div class="chart-wrapper donut-wrapper">
+              <canvas id="analytics-donut-chart" width="260" height="260"></canvas>
+              <div id="analytics-donut-legend" class="chart-legend"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Tasks by Subject</h3>
+                <p class="card-subtitle">Total vs. completed tasks across subjects</p>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="analytics-bar-chart" width="500" height="260"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Subject Breakdown</h3>
+              <p class="card-subtitle">Completion percentage and study minutes per subject</p>
+            </div>
+          </div>
+          <div id="subject-progress-list" class="subject-progress-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Task Modal -->
+  <div id="edit-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="edit-modal-title">Edit Study Task</h3>
+        <button id="close-edit-modal" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="edit-task-form" class="modal-form">
+        <input type="hidden" id="edit-task-id" />
+        <label class="field">
+          <span>Task Title</span>
+          <input type="text" id="edit-task-title" class="input" required />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Subject</span>
+            <select id="edit-task-subject" class="input" required>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physics">Physics</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="English">English</option>
+              <option value="History">History</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Priority</span>
+            <select id="edit-task-priority" class="input" required>
+              <option value="high">High Priority</option>
+              <option value="medium">Medium Priority</option>
+              <option value="low">Low Priority</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Due Date</span>
+            <input type="date" id="edit-task-date" class="input" required />
+          </label>
+          <label class="field">
+            <span>Estimated Minutes</span>
+            <input type="number" id="edit-task-minutes" class="input" min="10" max="480" step="5" required />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-edit-btn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Beginner-friendly modular scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
